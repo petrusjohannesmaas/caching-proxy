@@ -1,65 +1,44 @@
-# Caching Proxy
+# caching-proxy
 
-## 📡 Overview
+caching-proxy is an HTTP server that forwards each request path to an origin server and saves the response body to a file in a cache directory. A later request for the same path gets the file, and the `X-Cache` response header says `HIT` or `MISS`.
 
-A caching server built with Go. It forwards requests to an origin server, caches responses to disk, and improves performance on repeated requests.
+## Requirements
 
-* **Disk-based caching** — responses persist across restarts
-* **Fast performance using Go's concurrency**
-* **Simple flat-file storage** — each cached path becomes a file
-* **Compiles to binary**
+- Go 1.24.2 or later, to build or install.
 
-> 💡 **Prerequisites:** Make sure you have Go installed on your machine if you want to recompile the binary.
+## Install
 
-## 🧠 How It Works
-
-| Command                                       | Description                        |
-| --------------------------------------------- | ---------------------------------- |
-| `./caching-proxy --port 3000 --origin http://dummyjson.com`   | Starts the Proxy      |
-| `./caching-proxy --clear-cache`               | Manually clear the cache          |
-| `./caching-proxy --origin http://example.com --cache-dir /var/cache/proxy` | Custom cache directory |
-
-### Send a request to:
-
-```
-http://localhost:3000/products
+```bash
+go install github.com/petrusjohannesmaas/caching-proxy@latest
 ```
 
-You should receive the response from the origin and subsequent requests will hit the cache.
+## Usage
 
-### Clone the Repository
-
-```sh
-git clone https://github.com/petrusjohannesmaas/roadmap.sh
-cd caching-proxy
+```bash
+caching-proxy --port 3000 --origin http://dummyjson.com
+curl -i http://localhost:3000/products
+caching-proxy --origin http://example.com --cache-dir /var/cache/proxy
+caching-proxy --clear-cache
 ```
 
-### Build the Project
+| Flag | Description |
+| --- | --- |
+| `--port` | Port to listen on. The default is 3000. |
+| `--origin` | Origin server URL. Required unless `--clear-cache` is given. |
+| `--cache-dir` | Directory for cached responses. The default is `/tmp/caching-proxy`. |
+| `--clear-cache` | Deletes the cache directory and exits. |
 
-```sh
+The proxy keys the cache on the URL path only. It drops the query string and sends every request to the origin as a GET. Cached files never expire, so run `--clear-cache` to refresh them. The proxy returns only the response body, without the origin's status code or headers, and it caches error responses too.
+
+## Build and test
+
+```bash
 go build -o caching-proxy proxy.go
+go vet ./...
 ```
 
-This will compile a binary named `caching-proxy` in the project folder.
+The repository has no tests.
 
-## 📦 Recommended Libraries
+## Licence
 
-Consider these packages to enhance or optimize your proxy:
-
-| Package                              | Description                         |
-| ------------------------------------ | ----------------------------------- |
-| [`fasthttp`](https://github.com/valyala/fasthttp) | High-performance HTTP server/client |
-| [`fiber`](https://github.com/gofiber/fiber)   | Express.js-style web framework for Go |
-| [`bbolt`](https://github.com/etcd-io/bbolt)   | Embedded key-value store            |
-
-## 📈 Future Enhancements
-
-* Add TTL-based cache expiration
-* Add max cache size with LRU-style eviction
-* Improve logging & error handling
-* Support more HTTP methods (e.g., POST, PUT)
-* Secure endpoint for manual cache invalidation
-
-## 📄 License
-
-MIT License © [Petrus Johannes Maas](https://github.com/petrusjohannesmaas)
+MIT. See [LICENSE](LICENSE).
